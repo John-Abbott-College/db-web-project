@@ -7,6 +7,8 @@
     "postinstall": "scripts\\setup.bat",
     "schema": "scripts\\schema.bat",
     "data": "scripts\\data.bat",
+    "startdab": "scripts\\start-dab.bat",
+    "startfilestore": "scripts\\start-filestore.bat",
     "start": "concurrently -k -n DAB,FILES \"scripts\\start-dab.bat\" \"scripts\\start-filestore.bat\""
   },
   "devDependencies": {
