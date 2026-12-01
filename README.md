@@ -1,31 +1,38 @@
-# A web front end for your SQL Server database
+# Local Database + Web development
 
-A browser page (HTML/JS/CSS) talks to **Data API Builder (DAB)**, which turns your SQL Server tables into a REST API. You write no back-end code.
+This repository will let you develop a web app that connects to a local MSSQL database. The web app will make HTTP requests to the local machine and the requests will be handled by [Microsoft's Data API Builder (DAB)](https://learn.microsoft.com/en-us/azure/data-api-builder/).
 
-```
-Browser (web/)  --fetch-->  DAB (http://localhost:5000)  --SQL-->  SQL Server  (managed with SSMS)
-```
+Even though everything will be running locally, this setup show the typical design of a web app making HTTP(s) calls to a back end using standard APIs. No SQL code or commands will be inside the web code - SQL is all in the back end.
 
-## Before you start (once per computer)
+## Prerequisites
+The following must be installed and working before you go any further:  
 - SQL Server (Developer, Express or LocalDB) and SSMS installed
 - Git
 - VS Code with the **Live Server** extension (VS Code will offer to install it when you open this folder)
 - npm
 
 ## Initial setup
-1. Clone this repo
+1. Clone this repo (Warning: do not clone this into your OneDrive - the paths will get too long and cause problems.)
 2. Open the repo folder in VSCode and open a terminal
 3. Run `npm install` in the terminal to download the toolchain (DAB + .NET runtime) into `.tools/` and create `config/.env`.
-4. Open `config/.env` and set both `DB_SERVER` and the `Server=` part of `DAB_CONN` for this computer (usually `(localdb)\MSSQLLocalDB` but could be  `localhost`, `localhost\SQLEXPRESS` etc.).  
-5. Run `npm run schema` to (re)create the database from `db/schema/*.sql`  
-6. Run `npm run data` to add data to your tables using scripts in `db/data/*.sql`  
-7. Run `npm start` and leave that window open.  
-8. Start Live Server and confirm that the sample application in the web folder works properly. See the Troubleshooting section below if it is not working.
+4. Open `config/.env` and set both `DB_SERVER` and the `Server=` part of `DAB_CONN` for this computer (usually `(localdb)\MSSQLLocalDB` but could be  `localhost`, `localhost\SQLEXPRESS` etc.). 
+
+## Daily workflow
+You can still use SSMS to interact with your database but you must put all required SQL commands into the .sql files in the db folder. This guarantees that your database can be fully recreated at any time based on what is commited to git.
+
+When you make changes to your DB you should re-run the `npm run schema` and `npm run data` commands so that you're using what is in those .sql files only.
+
+1. Run `npm run schema` to (re)create the database from `db/schema/*.sql`  
+2. Run `npm run data` to add data to your tables using scripts in `db/data/*.sql`  
+3. Run `npm start` and leave that window open.  
+4. Add HTML/JavaScript/CSS etc. files in the web folder and use LiveServer to serve the web app.
+5. See the Troubleshooting section below if it is not working.
 
 Press Ctrl+C to stop DAB; Windows may ask "Terminate batch job (Y/N)?" Answer `Y`.
 
+
 ## HTTP access to your database
-DAB exposes what are called [REST](https://www.geeksforgeeks.org/node-js/rest-api-introduction/) endpoints for your database tables. To understand the endpoints that you can use for your specific database tables, open this in your browser after doing the npm start:
+DAB exposes what are called [REST](https://www.geeksforgeeks.org/node-js/rest-api-introduction/) endpoints for your database tables. To understand the endpoints that you can use for your specific database tables, open this link your browser after doing the npm start:
 http://localhost:5000/swagger
 
 
@@ -33,7 +40,7 @@ http://localhost:5000/swagger
 This repo includes a small local service that can be used to store documents (e.g. images). The actual files are stored in the local filesystem but metadata about the file (filename, type, etc) are stored in a db table called StoredFile. Javascript in your locally hosted web app can "upload" files to this service, and you can download/display files that are in the service using the URL
 http://localhost:3000/files/<UUID>
 
-> Note: Do not remove StoredFile from the Entities in dab-config.json by accident.
+> Note: Do not remove StoredFile from the Entities in dab-config.json!
 
 ## Working at home and at school
 **Don't move the database. Move the scripts that rebuild it.**
@@ -58,10 +65,11 @@ http://localhost:3000/files/<UUID>
 
 > **NOTE:** The database name for this project is set to "Project3D63W5". If you want to change this, then you must find all references in this repository's files and update all of them! The database name is in various scripts and configuration files.
 
-## Exposing a new table
+## Adding a new table
 1. Add the table to a script in `db/schema` and run `npm run schema`.
 2. Add an entry under `"entities"` in `config/dab-config.json`, copying the `dbo.Book` one. You can remove dbo.Book when you no longer need that as an example.
-3. Restart `npm start`. The table is at `http://localhost:5000/api/<EntityName>`.
+3. Stop DAB. You can do Ctrl-C in the terminal where you did `npm start`, or run scripts\stop-dab.dat
+4. Restart using `npm start`. The table should then appear at `http://localhost:5000/api/<EntityName>`. Check the swagger link to confirm.
 
 ## Troubleshooting
 - **`DAB did not start` / runtime errors:** `.tools/dab-tool/dotnet` must exist. Delete `.tools/` and run `npm run setup` again.
